@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Currency Converter | Daksh Saxena</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:grid;place-items:center;
+ background:radial-gradient(circle at top,#292052,#090b14 65%);
+ color:#fff;font-family:Arial,sans-serif;padding:20px
+}
+.card{
+ width:min(480px,100%);background:#151b2e;
+ border:1px solid #ffffff25;border-radius:22px;
+ padding:30px;box-shadow:0 20px 60px #0008
+}
+a{color:#b8aaff;text-decoration:none}
+h1{font-size:30px;margin-bottom:8px}
+p{color:#a6aec3}
+label{display:block;margin:18px 0 8px}
+input,select{
+ width:100%;padding:14px;border-radius:10px;
+ background:#090d1a;color:white;border:1px solid #444;
+ font-size:16px
+}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ width:100%;padding:15px;margin-top:22px;border:0;
+ border-radius:10px;background:#9b8cff;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+#result{
+ margin-top:22px;background:#202942;padding:20px;
+ border-radius:12px;min-height:85px;word-break:break-word
+}
+@media(max-width:420px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="card">
+<a href="../../index.html#projects">← Back to Portfolio</a>
+<h1>Currency Converter</h1>
+<p>Convert currencies with current reference exchange rates.</p>
+
+<label>Enter Amount</label>
+<input id="amount" type="number" value="100" min="0">
+
+<div class="pair">
+<div>
+<label>From</label>
+<select id="from">
+<option>USD</option><option>INR</option><option>EUR</option>
+<option>GBP</option><option>JPY</option><option>AED</option>
+<option>CAD</option><option>AUD</option><option>SGD</option>
+</select>
+</div>
+<div>
+<label>To</label>
+<select id="to">
+<option>INR</option><option>USD</option><option>EUR</option>
+<option>GBP</option><option>JPY</option><option>AED</option>
+<option>CAD</option><option>AUD</option><option>SGD</option>
+</select>
+</div>
+</div>
+
+<button id="convert">Convert Currency</button>
+<div id="result" aria-live="polite">Your result will appear here.</div>
+</div>
+
+<script>
+const amount=document.getElementById("amount");
+const from=document.getElementById("from");
+const to=document.getElementById("to");
+const result=document.getElementById("result");
+
+document.getElementById("convert").addEventListener("click",async()=>{
+ const value=Number(amount.value);
+ if(!Number.isFinite(value)||value<0){
+  result.textContent="Please enter a valid amount.";
+  return;
+ }
+ result.textContent="Converting...";
+ try{
+  let rate=1;
+  if(from.value!==to.value){
+   const response=await fetch(
+    `https://api.frankfurter.dev/v1/latest?base=${from.value}&symbols=${to.value}`
+   );
+   if(!response.ok) throw new Error("Exchange rate unavailable.");
+   const data=await response.json();
+   rate=data.rates[to.value];
+   if(!rate) throw new Error("Rate not available.");
+  }
+  const converted=value*rate;
+  result.innerHTML=
+   `<p>${value} ${from.value} equals</p>
+    <h2>${new Intl.NumberFormat("en-IN",{
+     style:"currency",currency:to.value
+    }).format(converted)}</h2>
+    <small>1 ${from.value} = ${rate.toFixed(5)} ${to.value}</small>`;
+ }catch(error){
+  result.textContent=error.message+" Check your internet connection.";
+ }
+});
+</script>
+</body>
+</html>
